@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>七日 · ROOM酒店前台模拟器</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+
+    <!-- ==================== 预警页（进入游戏前提示惊悚元素） ==================== -->
+    <div id="warning-overlay">
+      <div class="warning-panel">
+        <div class="warning-title">⚠ 预 警 提 示</div>
+        <div class="warning-body">
+          <p>本游戏包含惊悚、恐怖元素，可能出现突然跳出的恐怖画面与刺耳音效。</p>
+          <p>请确保在安全、明亮、安静的环境中游玩。</p>
+          <p>患有心脏病、高血压等疾病，或心理承受能力较弱者，请谨慎游玩或立即退出。</p>
+          <p>未成年玩家请在监护人陪同下体验。</p>
+          <p>本游戏内容纯属虚构，如有雷同，纯属巧合。</p>
+        </div>
+        <div class="warning-footer">点击任意位置进入</div>
+      </div>
+    </div>
+
+    <!-- ==================== 开始页 ==================== -->
+    <div id="view-start" class="view active">
+      <div class="start-bg"></div>
+      <div class="start-vignette"></div>
+      <div class="start-content">
+        <div class="start-logo">
+          <div class="start-title">七 日</div>
+          <div class="start-subtitle-line">ROOM酒店前台模拟器</div>
+        </div>
+        <div class="start-buttons">
+          <button class="btn-start" id="btn-start-game">
+            <span class="btn-icon">▶</span><span>开始游戏</span>
+          </button>
+          <button class="btn-start secondary" id="btn-characters">
+            <span class="btn-icon">▦</span><span>人物图鉴</span>
+          </button>
+          <button class="btn-start secondary" id="btn-gallery">
+            <span class="btn-icon">✦</span><span>结局图鉴</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 前言页（入职简报） ==================== -->
+    <div id="view-intro" class="view">
+      <div class="intro-bg"></div>
+      <div class="intro-panel">
+        <div class="intro-scroll" id="intro-text"></div>
+        <button class="btn-next" id="btn-intro-next">开始实习</button>
+      </div>
+    </div>
+
+    <!-- ==================== 结局图鉴页 ==================== -->
+    <div id="view-gallery" class="view">
+      <div class="gallery-header">
+        <button class="btn-back" id="btn-gallery-back">‹ 返回</button>
+        <div class="gallery-title">结局图鉴</div>
+        <div class="gallery-progress" id="gallery-progress"></div>
+      </div>
+      <div class="gallery-list" id="gallery-list"></div>
+    </div>
+
+    <!-- ==================== 人物图鉴页 ==================== -->
+    <div id="view-characters" class="view">
+      <div class="gallery-header">
+        <button class="btn-back" id="btn-characters-back">‹ 返回</button>
+        <div class="gallery-title">人物图鉴</div>
+        <div class="gallery-progress" id="characters-progress"></div>
+      </div>
+      <div class="characters-grid" id="characters-grid"></div>
+    </div>
+
+    <!-- ==================== 人物图鉴详情（三页） ==================== -->
+    <div id="view-character-detail" class="view">
+      <div class="detail-header">
+        <button class="btn-back" id="btn-detail-back">‹ 返回</button>
+        <div class="detail-name" id="detail-name"></div>
+        <div class="detail-pager" id="detail-pager"></div>
+      </div>
+      <div class="detail-body" id="detail-body"></div>
+      <div class="detail-tabs" id="detail-tabs">
+        <button class="detail-tab active" data-page="0">信息</button>
+        <button class="detail-tab" data-page="1">立绘</button>
+      </div>
+    </div>
+
+    <!-- ==================== 密码输入弹窗 ==================== -->
+    <div id="modal-password" class="modal">
+      <div class="modal-panel password-panel">
+        <div class="panel-title">请 输 入 密 码</div>
+        <div class="password-hint" id="password-hint"></div>
+        <div class="password-slots" id="password-slots">
+          <input class="pw-slot" maxlength="1" data-idx="0">
+          <input class="pw-slot" maxlength="1" data-idx="1">
+          <input class="pw-slot" maxlength="1" data-idx="2">
+        </div>
+        <div class="password-attempts" id="password-attempts"></div>
+        <div class="password-keys" id="password-keys"></div>
+        <div class="password-actions">
+          <button class="pw-btn confirm" id="btn-pw-confirm">确 认</button>
+          <button class="pw-btn cancel" id="btn-pw-cancel">取 消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 密码纸条掉落弹层 ==================== -->
+    <div id="modal-password-note" class="modal">
+      <div class="note-panel">
+        <div class="pw-note-paper" id="pw-note-paper"></div>
+        <button class="panel-close note-close" id="btn-pw-note-close">收下纸条</button>
+      </div>
+    </div>
+
+    <!-- ==================== 游戏主界面 ==================== -->
+    <div id="view-game" class="view">
+      <!-- 顶部天数框 -->
+      <div class="game-topbar">
+        <div class="game-day-box" id="game-day-label">第 1 天</div>
+      </div>
+
+      <!-- 场景区：大堂背景 + 人物 + 对话气泡 -->
+      <div class="game-scene">
+        <div class="scene-bg"></div>
+        <!-- 顾客立绘（从左侧进入） -->
+        <div class="customer-wrap" id="customer-wrap">
+          <img class="customer-img" id="customer-img" src="" alt="">
+          <!-- 放大镜局部替换层 -->
+          <img class="customer-img-mag" id="customer-img-mag" src="" alt="">
+        </div>
+        <!-- 对话气泡 -->
+        <div class="speech-bubble" id="speech-bubble">
+          <div class="speech-text" id="speech-text"></div>
+        </div>
+      </div>
+
+      <!-- 前台木桌 -->
+      <div class="desk"></div>
+
+      <!-- 底部工具栏 -->
+      <div class="toolbar">
+        <button class="tool-btn" id="tool-computer">
+          <svg viewBox="0 0 24 24" class="tool-icon"><rect x="2" y="3" width="20" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="9" y1="20" x2="15" y2="20" stroke="currentColor" stroke-width="1.6"/><line x1="12" y1="16" x2="12" y2="20" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <button class="tool-btn" id="tool-magnifier">
+          <svg viewBox="0 0 24 24" class="tool-icon"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <button class="tool-btn" id="tool-scanner">
+          <svg viewBox="0 0 24 24" class="tool-icon"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+        <button class="tool-btn" id="tool-register">
+          <svg viewBox="0 0 24 24" class="tool-icon"><path d="M5 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="7" x2="15" y2="7" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="11" x2="15" y2="11" stroke="currentColor" stroke-width="1.6"/><line x1="7" y1="15" x2="12" y2="15" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 弹层：订房信息（电脑） ==================== -->
+    <div id="modal-computer" class="modal">
+      <div class="modal-panel computer-panel">
+        <div class="panel-title">订 房 信 息</div>
+        <div class="info-table" id="info-table"></div>
+        <button class="panel-close" data-close="modal-computer">关闭</button>
+      </div>
+    </div>
+
+    <!-- ==================== 弹层：随身物品（扫描机） ==================== -->
+    <div id="modal-items" class="modal">
+      <div class="modal-panel items-panel">
+        <div class="panel-title">随 身 物 品</div>
+        <div class="items-content" id="items-content"></div>
+        <button class="panel-close" data-close="modal-items">关闭</button>
+      </div>
+    </div>
+
+    <!-- ==================== 弹层：办理/拒绝（登记表） ==================== -->
+    <div id="modal-register" class="modal">
+      <div class="modal-panel register-panel">
+        <div class="panel-title">入 住 登 记</div>
+        <div class="register-name" id="register-name"></div>
+        <div class="register-actions">
+          <button class="btn-decision allow" id="btn-allow">办理入住</button>
+          <button class="btn-decision deny" id="btn-deny">拒绝入住</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 弹层：纸条（每日教程） ==================== -->
+    <div id="modal-note" class="modal">
+      <div class="note-panel">
+        <div class="note-paper" id="note-paper"></div>
+        <button class="panel-close note-close" id="btn-note-close">收起纸条</button>
+      </div>
+    </div>
+
+    <!-- ==================== 弹层：结算（结局） ==================== -->
+    <div id="modal-ending" class="modal">
+      <div class="ending-panel">
+        <div class="ending-title" id="ending-title"></div>
+        <div class="ending-text" id="ending-text"></div>
+        <button class="panel-close" id="btn-ending-close">返回标题</button>
+      </div>
+    </div>
+
+    <!-- ==================== 放大镜镜头 ==================== -->
+    <div id="magnifier-lens">
+      <div class="lens-circle"></div>
+    </div>
+
+    <!-- ==================== 黑屏过渡层（跨日 / 结局） ==================== -->
+    <div id="blackout">
+      <div class="blackout-dialog" id="blackout-dialog">
+        <div class="blackout-text" id="blackout-text"></div>
+        <button class="blackout-btn" id="blackout-btn">确 定</button>
+      </div>
+    </div>
+
+    <!-- ==================== 跳吓层 ==================== -->
+    <div id="jumpscare" class="jumpscare">
+      <div class="js-flash" id="js-flash"></div>
+      <img class="js-face" id="js-face" src="" alt="">
+      <div class="js-glitch" id="js-glitch"></div>
+      <div class="js-blood" id="js-blood"></div>
+      <div class="js-crack" id="js-crack">
+        <svg class="js-crack-svg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke="#eaf2ff" stroke-width="2.5" stroke-linecap="round">
+            <!-- 主裂纹 -->
+            <path d="M200 320 L180 280 L120 210 L70 160" />
+            <path d="M200 320 L220 260 L250 180 L300 120" />
+            <path d="M200 320 L190 370 L160 430 L130 500 L100 560" />
+            <path d="M200 320 L215 380 L230 450 L250 540 L270 620" />
+            <path d="M200 320 L150 320 L90 315 L40 310" />
+            <path d="M200 320 L250 330 L310 340 L370 350" />
+            <path d="M200 320 L180 340 L150 380 L120 430" />
+            <path d="M200 320 L225 335 L255 370 L285 420" />
+            <!-- 分支细纹 -->
+            <path d="M180 280 L150 290 L120 320" stroke-width="1.5" />
+            <path d="M220 260 L240 240 L260 200" stroke-width="1.5" />
+            <path d="M190 370 L170 400 L155 450" stroke-width="1.5" />
+            <path d="M215 380 L235 410 L250 460" stroke-width="1.5" />
+            <path d="M250 180 L270 160 L300 150" stroke-width="1.2" />
+            <path d="M160 430 L140 460 L125 520" stroke-width="1.2" />
+            <path d="M230 450 L250 480 L265 540" stroke-width="1.2" />
+            <path d="M150 320 L120 305 L85 300" stroke-width="1.2" />
+            <path d="M250 330 L280 345 L320 355" stroke-width="1.2" />
+            <path d="M180 340 L155 355 L130 380" stroke-width="1.2" />
+            <path d="M225 335 L250 350 L275 385" stroke-width="1.2" />
+            <!-- 环状裂纹 -->
+            <circle cx="200" cy="320" r="70" stroke-width="1.5" opacity="0.7" />
+            <circle cx="200" cy="320" r="130" stroke-width="1.2" opacity="0.5" />
+            <circle cx="200" cy="320" r="200" stroke-width="1" opacity="0.35" />
+          </g>
+          <!-- 撞击点 -->
+          <circle cx="200" cy="320" r="14" fill="#ffffff" opacity="0.95" />
+          <circle cx="200" cy="320" r="26" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.5" />
+        </svg>
+      </div>
+      <div class="js-text" id="js-text"></div>
+
+      <!-- 候选新增效果 -->
+      <div class="js-eye" id="js-eye">
+        <img class="js-eye-img" id="js-eye-img" src="./assets/jumpscare/eye.webp" alt="">
+      </div>
+      <div class="js-hang" id="js-hang">
+        <img class="js-hang-img" id="js-hang-img" src="" alt="">
+      </div>
+      <div class="js-hands" id="js-hands"></div>
+      <div class="js-corrupt" id="js-corrupt"></div>
+      <div class="js-countdown" id="js-countdown"></div>
+    </div>
+
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./text.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
